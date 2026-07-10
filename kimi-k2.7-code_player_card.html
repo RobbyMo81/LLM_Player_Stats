@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kimi k2.7-code:cloud Player Card</title>
+<style>
+  :root {
+    --bg: #0b0c10;
+    --card-bg: #1f2833;
+    --text: #c5c6c7;
+    --accent: #66fcf1;
+    --accent-2: #45a29e;
+    --border: #66fcf1;
+    --red: #ff4d4d;
+    --green: #4dff88;
+    --blue: #4da6ff;
+    --yellow: #ffd24d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 0%, #1a1d26 0%, var(--bg) 70%);
+    color: var(--text);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .card {
+    width: 100%;
+    max-width: 520px;
+    background: linear-gradient(145deg, rgba(31,40,51,0.98), rgba(11,12,16,0.98));
+    border-radius: 18px;
+    padding: 28px;
+    position: relative;
+    box-shadow: 0 18px 45px rgba(0,0,0,0.55), 0 0 30px rgba(102,252,241,0.12);
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .card:hover {
+    transform: translateY(-6px) scale(1.01);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.65), 0 0 45px rgba(102,252,241,0.22);
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 18px;
+    padding: 2px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2), var(--border), var(--accent));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  .card::after {
+    content: "";
+    position: absolute;
+    top: -40%;
+    left: -40%;
+    width: 80%;
+    height: 80%;
+    background: radial-gradient(circle, rgba(102,252,241,0.08), transparent 60%);
+    animation: shimmer 6s infinite linear;
+    pointer-events: none;
+  }
+  @keyframes shimmer {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(102,252,241,0.25);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    position: relative;
+    z-index: 1;
+  }
+  .model-name {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.5px;
+  }
+  .developer {
+    font-size: 0.72rem;
+    color: #8b9bb4;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .tier {
+    font-size: 0.78rem;
+    color: #ffd24d;
+    border: 1px solid rgba(255,210,77,0.45);
+    border-radius: 999px;
+    padding: 4px 12px;
+    background: rgba(255,210,77,0.08);
+  }
+  .archetype {
+    text-align: center;
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin: 18px 0;
+    text-shadow: 0 0 12px rgba(102,252,241,0.35);
+    position: relative;
+    z-index: 1;
+  }
+  .sub-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.74rem;
+    color: #8b9bb4;
+    text-align: center;
+    border-top: 1px solid rgba(102,252,241,0.25);
+    border-bottom: 1px solid rgba(102,252,241,0.25);
+    padding: 10px 0;
+    margin-bottom: 18px;
+    position: relative;
+    z-index: 1;
+  }
+  .sub-header span { flex: 1; }
+  .sub-header span:not(:last-child) { border-right: 1px solid rgba(102,252,241,0.2); }
+  h2 {
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--accent);
+    margin: 22px 0 12px;
+    position: relative;
+    z-index: 1;
+  }
+  .stat {
+    margin-bottom: 12px;
+    position: relative;
+    z-index: 1;
+  }
+  .stat-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .gauge {
+    height: 14px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 999px;
+    overflow: hidden;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.5);
+  }
+  .gauge-fill {
+    height: 100%;
+    border-radius: 999px;
+    width: 0;
+    transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .red { background: linear-gradient(90deg, #b32424, var(--red)); box-shadow: 0 0 10px rgba(255,77,77,0.4); }
+  .green { background: linear-gradient(90deg, #1e8a46, var(--green)); box-shadow: 0 0 10px rgba(77,255,136,0.35); }
+  .blue { background: linear-gradient(90deg, #1a5fb4, var(--blue)); box-shadow: 0 0 10px rgba(77,166,255,0.35); }
+  .yellow { background: linear-gradient(90deg, #b38f1a, var(--yellow)); box-shadow: 0 0 10px rgba(255,210,77,0.35); }
+  .score {
+    font-size: 0.78rem;
+    color: #a0a0a0;
+    margin-top: 4px;
+    text-align: right;
+  }
+  .mechanic {
+    background: rgba(255,255,255,0.04);
+    border-left: 3px solid var(--accent-2);
+    padding: 10px 12px;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 10px;
+    font-size: 0.86rem;
+    line-height: 1.4;
+    position: relative;
+    z-index: 1;
+  }
+  .mechanic strong { color: #fff; }
+  ul {
+    margin: 0 0 14px 18px;
+    padding: 0;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    position: relative;
+    z-index: 1;
+  }
+  li { margin-bottom: 6px; }
+  .flavor {
+    font-style: italic;
+    color: #a3b1c6;
+    border-left: 3px solid rgba(255,210,77,0.5);
+    padding: 10px 14px;
+    font-size: 0.88rem;
+    line-height: 1.45;
+    background: rgba(255,210,77,0.04);
+    border-radius: 0 8px 8px 0;
+    position: relative;
+    z-index: 1;
+  }
+  @media (max-width: 520px) {
+    .header { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .sub-header { flex-direction: column; gap: 6px; }
+    .sub-header span:not(:last-child) { border: none; }
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <div>
+      <div class="model-name">Kimi k2.7-code:cloud</div>
+      <div class="developer">Moonshot AI</div>
+    </div>
+    <div class="tier">Cost / Efficiency: Cloud Tier</div>
+  </div>
+
+  <div class="archetype">Precision Code Engine</div>
+
+  <div class="sub-header">
+    <span>Mixture-of-Experts Coding Specialist</span>
+    <span>256K Context Window</span>
+    <span>Text / Code / Reasoning</span>
+  </div>
+
+  <h2>Stat Gauges</h2>
+
+  <div class="stat">
+    <div class="stat-label">🔴 Reasoning &amp; Logic</div>
+    <div class="gauge"><div class="gauge-fill red" data-width="85%"></div></div>
+    <div class="score">8.5 / 10</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">🟢 Coding &amp; Syntax</div>
+    <div class="gauge"><div class="gauge-fill green" data-width="92%"></div></div>
+    <div class="score">9.2 / 10</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">🔵 Speed &amp; Latency</div>
+    <div class="gauge"><div class="gauge-fill blue" data-width="78%"></div></div>
+    <div class="score">7.8 / 10</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">🟡 Nuance &amp; Creative</div>
+    <div class="gauge"><div class="gauge-fill yellow" data-width="72%"></div></div>
+    <div class="score">7.2 / 10</div>
+  </div>
+
+  <h2>Strength &amp; Weakness Mechanics</h2>
+  <div class="mechanic">
+    <strong>💪 Core Strength (Passive Ability):</strong>
+    High-fidelity, long-context code synthesis and repository-level reasoning with strong pass rates on coding benchmarks and extended context retention.
+  </div>
+  <div class="mechanic">
+    <strong>⚠️ Critical Weakness (Debuff Status):</strong>
+    Latency and token economics lag behind the leanest frontier inference stacks; real-time knowledge can stale without retrieval augmentation.
+  </div>
+
+  <h2>Core Text</h2>
+  <ul>
+    <li><strong>Best Tactical Deployment:</strong> Large-scale software engineering tasks, multi-file refactors, and extended-context debugging where deep code comprehension matters more than instant reply speed.</li>
+    <li><strong>Best Data/Interaction Pattern:</strong> Structured prompts with explicit context boundaries, code diffs, and step-by-step reasoning traces.</li>
+  </ul>
+  <h2>Flavor Text</h2>
+  <div class="flavor">
+    "A deliberate, long-context code specialist that trades raw conversational flair for surgical precision across sprawling repositories."
+  </div>
+</div>
+
+<script>
+  window.addEventListener('load', () => {
+    document.querySelectorAll('.gauge-fill').forEach(bar => {
+      bar.style.width = bar.dataset.width;
+    });
+  });
+</script>
+</body>
+</html>
