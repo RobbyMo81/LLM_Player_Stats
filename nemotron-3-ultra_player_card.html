@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nemotron 3 Ultra — Player Card</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #16213e 100%);
+            font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            padding: 2rem;
+        }
+
+        .card {
+            position: relative;
+            width: 100%;
+            max-width: 520px;
+            background: linear-gradient(145deg, #111118 0%, #1a1a2e 100%);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+            box-shadow: 
+                0 0 0 1px rgba(255, 255, 255, 0.05) inset,
+                0 20px 40px rgba(0, 0, 0, 0.5),
+                0 0 60px rgba(76, 175, 255, 0.08);
+            animation: cardFloat 6s ease-in-out infinite;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #4cafff 0%, #7c4cff 50%, #ff4c8a 100%);
+            z-index: -1;
+            opacity: 0.6;
+            filter: blur(8px);
+            animation: borderPulse 4s ease-in-out infinite;
+        }
+
+        .card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 14px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.03) 0%, transparent 50%, rgba(0,0,0,0.2) 100%);
+            pointer-events: none;
+        }
+
+        @keyframes cardFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        @keyframes borderPulse {
+            0%, 100% { opacity: 0.4; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.01); }
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .model-name {
+            font-size: 1.35rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #4cafff 0%, #7c4cff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+        }
+
+        .tier-badge {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            padding: 0.35rem 0.75rem;
+            border-radius: 4px;
+            background: linear-gradient(135deg, rgba(76, 175, 255, 0.2), rgba(124, 76, 255, 0.2));
+            border: 1px solid rgba(76, 175, 255, 0.4);
+            color: #4cafff;
+            white-space: nowrap;
+        }
+
+        .archetype {
+            text-align: center;
+            margin: 1.5rem 0;
+        }
+
+        .archetype-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: rgba(255, 255, 255, 0.4);
+            margin-bottom: 0.25rem;
+        }
+
+        .archetype-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #e0e0e0;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .specs {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.6);
+            padding: 0.75rem 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 1.5rem;
+        }
+
+        .spec-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.2rem;
+        }
+
+        .spec-label {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: rgba(255, 255, 255, 0.35);
+        }
+
+        .spec-value {
+            font-weight: 600;
+            color: #b0b0c0;
+        }
+
+        .section-title {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 24px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, currentColor);
+        }
+
+        .gauge-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .gauge {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .gauge:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        .gauge-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .gauge-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .gauge-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .gauge-bar {
+            height: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 5px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .gauge-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            background: linear-gradient(90deg, var(--gauge-color), var(--gauge-color-light));
+            box-shadow: 0 0 12px var(--gauge-glow);
+        }
+
+        .gauge-fill::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .gauge.reasoning .gauge-label { --gauge-color: #ff4c4c; --gauge-color-light: #ff7a7a; --gauge-glow: rgba(255, 76, 76, 0.5); color: #ff6b6b; }
+        .gauge.coding .gauge-label { --gauge-color: #4cff4c; --gauge-color-light: #7aff7a; --gauge-glow: rgba(76, 255, 76, 0.5); color: #6bff6b; }
+        .gauge.speed .gauge-label { --gauge-color: #4c8aff; --gauge-color-light: #7aa8ff; --gauge-glow: rgba(76, 138, 255, 0.5); color: #6b9eff; }
+        .gauge.nuance .gauge-label { --gauge-color: #ffd74c; --gauge-color-light: #ffe87a; --gauge-glow: rgba(255, 215, 76, 0.5); color: #ffe06b; }
+
+        .mechanics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .mechanic {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .mechanic:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        .mechanic.strength {
+            border-left: 3px solid #4cff4c;
+        }
+
+        .mechanic.weakness {
+            border-left: 3px solid #ff4c4c;
+        }
+
+        .mechanic-title {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .mechanic.strength .mechanic-title { color: #4cff4c; }
+        .mechanic.weakness .mechanic-title { color: #ff4c4c; }
+
+        .mechanic-text {
+            font-size: 0.8rem;
+            line-height: 1.55;
+            color: #c0c0d0;
+        }
+
+        .mechanic-text strong {
+            color: #e0e0e0;
+        }
+
+        .core-text {
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 8px;
+            padding: 1.25rem;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .deployment {
+            margin-bottom: 1rem;
+        }
+
+        .deployment-title {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 0.75rem;
+        }
+
+        .deployment-list {
+            list-style: none;
+            display: grid;
+            gap: 0.5rem;
+        }
+
+        .deployment-list li {
+            font-size: 0.78rem;
+            line-height: 1.5;
+            color: #b8b8c8;
+            padding-left: 1.25rem;
+            position: relative;
+        }
+
+        .deployment-list li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: #4cafff;
+            font-size: 0.7rem;
+        }
+
+        .flavor {
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .flavor-title {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 0.5rem;
+        }
+
+        .flavor-text {
+            font-size: 0.82rem;
+            line-height: 1.6;
+            color: #a8a8b8;
+            font-style: italic;
+        }
+
+        .footer {
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            text-align: center;
+            font-size: 0.65rem;
+            color: rgba(255, 255, 255, 0.3);
+            letter-spacing: 0.05em;
+        }
+
+        @media (max-width: 560px) {
+            .card { padding: 1.5rem; }
+            .gauge-grid { grid-template-columns: 1fr; }
+            .mechanics { grid-template-columns: 1fr; }
+            .specs { flex-wrap: wrap; gap: 1rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <article class="card">
+        <header class="header">
+            <h1 class="model-name">Nemotron 3 Ultra</h1>
+            <span class="tier-badge">Efficiency Tier</span>
+        </header>
+
+        <div class="archetype">
+            <div class="archetype-label">Archetype Class</div>
+            <div class="archetype-name">Reasoning Engine</div>
+        </div>
+
+        <div class="specs">
+            <div class="spec-item">
+                <span class="spec-label">Architecture</span>
+                <span class="spec-value">Llama 3.1 70B</span>
+            </div>
+            <div class="spec-item">
+                <span class="spec-label">Context Window</span>
+                <span class="spec-value">128K Tokens</span>
+            </div>
+            <div class="spec-item">
+                <span class="spec-label">Modalities</span>
+                <span class="spec-value">Text-Only</span>
+            </div>
+        </div>
+
+        <h2 class="section-title">Stat Gauges</h2>
+
+        <div class="gauge-grid">
+            <div class="gauge reasoning">
+                <div class="gauge-header">
+                    <span class="gauge-label">🔴 Reasoning & Logic</span>
+                    <span class="gauge-value">7/10</span>
+                </div>
+                <div class="gauge-bar">
+                    <div class="gauge-fill" style="width: 70%"></div>
+                </div>
+            </div>
+
+            <div class="gauge coding">
+                <div class="gauge-header">
+                    <span class="gauge-label">🟢 Coding & Syntax</span>
+                    <span class="gauge-value">8/10</span>
+                </div>
+                <div class="gauge-bar">
+                    <div class="gauge-fill" style="width: 80%"></div>
+                </div>
+            </div>
+
+            <div class="gauge speed">
+                <div class="gauge-header">
+                    <span class="gauge-label">🔵 Speed & Latency</span>
+                    <span class="gauge-value">6/10</span>
+                </div>
+                <div class="gauge-bar">
+                    <div class="gauge-fill" style="width: 60%"></div>
+                </div>
+            </div>
+
+            <div class="gauge nuance">
+                <div class="gauge-header">
+                    <span class="gauge-label">🟡 Nuance & Creative</span>
+                    <span class="gauge-value">6/10</span>
+                </div>
+                <div class="gauge-bar">
+                    <div class="gauge-fill" style="width: 60%"></div>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title">Strength & Weakness Mechanics</h2>
+
+        <div class="mechanics">
+            <div class="mechanic strength">
+                <div class="mechanic-title">💪 Core Strength (Passive)</div>
+                <div class="mechanic-text">
+                    <strong>NVIDIA-Optimized Reasoning Alignment</strong> — Post-trained on NVIDIA's Nemotron 3 pipeline (HelpSteer2, Nemotron-3-Creative), this 70B Llama 3.1 derivative excels at multi-step reasoning, instruction following, and structured reasoning tasks without the verbosity tax of larger frontier models.
+                </div>
+            </div>
+
+            <div class="mechanic weakness">
+                <div class="mechanic-title">⚠️ Critical Weakness (Debuff)</div>
+                <div class="mechanic-text">
+                    <strong>No Native Multimodality & 128K Context Ceiling</strong> — Pure text-only architecture with 128K context ceiling; cannot process images, audio, or video natively. Latency scales quadratically past 32K tokens. No native tool-use / function-calling API surface without external orchestration.
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title">Core Text</h2>
+
+        <div class="core-text">
+            <div class="deployment">
+                <div class="deployment-title">Best Tactical Deployment</div>
+                <ul class="deployment-list">
+                    <li>Complex multi-step coding tasks (Agentic coding, SWE-bench style repo navigation, refactoring) — Nemotron 3 Ultra scores ~85%+ on HumanEval+/MBPP+ and excels at multi-file refactors with instruction following</li>
+                    <li>Structured reasoning pipelines (math proofs, logic puzzles, multi-step planning, agentic tool-use orchestration) — Strong on GSM8K, MATH, GPQA-Diamond via NVIDIA's reward-model alignment</li>
+                </ul>
+            </div>
+
+            <div class="flavor">
+                <div class="flavor-title">Flavor Text</div>
+                <div class="flavor-text">"NVIDIA's 70B reasoning specialist — distilled from Llama 3.1, aligned via HelpSteer2/Nemotron-3-Creative reward models. The pragmatic engineer's choice: frontier-tier reasoning at 70B parameter efficiency, text-only by design, fast when context fits."</div>
+            </div>
+        </div>
+
+        <div class="footer">
+            Generated from LLM_Player_Stats_template.md • Nemotron 3 Ultra (NVIDIA)
+        </div>
+    </article>
+</body>
+</html>
