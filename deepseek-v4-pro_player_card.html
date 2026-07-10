@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeepSeek V4 Pro — Player Card</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0a0a0f;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    font-family: 'Share Tech Mono', monospace;
+    padding: 20px;
+  }
+
+  .card {
+    width: 680px;
+    background: linear-gradient(145deg, #0d1117 0%, #161b22 50%, #0d1117 100%);
+    border: 2px solid;
+    border-image: linear-gradient(135deg, #00d4ff, #7b2ff7, #ff2d95, #00d4ff) 1;
+    border-radius: 16px;
+    padding: 28px 32px;
+    position: relative;
+    overflow: hidden;
+    box-shadow:
+      0 0 40px rgba(123, 47, 247, 0.15),
+      0 0 80px rgba(0, 212, 255, 0.08),
+      inset 0 1px 0 rgba(255,255,255,0.03);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      0 0 60px rgba(123, 47, 247, 0.25),
+      0 0 120px rgba(0, 212, 255, 0.12),
+      inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: conic-gradient(from 0deg, transparent, rgba(0,212,255,0.03), transparent, rgba(123,47,247,0.03), transparent);
+    animation: rotate 20s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes rotate { to { transform: rotate(360deg); } }
+
+  .card > * { position: relative; z-index: 1; }
+
+  /* Header row */
+  .header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+    margin-bottom: 14px;
+  }
+
+  .model-name {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: 1.15rem;
+    color: #e6edf3;
+    letter-spacing: 0.5px;
+  }
+
+  .model-name span {
+    color: #7b2ff7;
+  }
+
+  .cost-tier {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #00d4ff;
+    background: rgba(0,212,255,0.08);
+    border: 1px solid rgba(0,212,255,0.2);
+    padding: 5px 12px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* Archetype */
+  .archetype {
+    text-align: center;
+    padding: 16px 0;
+    margin-bottom: 14px;
+    background: rgba(123,47,247,0.04);
+    border: 1px solid rgba(123,47,247,0.12);
+    border-radius: 10px;
+  }
+
+  .archetype-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #00d4ff, #7b2ff7, #ff2d95);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 2px;
+    animation: shimmer 3s ease-in-out infinite;
+  }
+
+  @keyframes shimmer {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.3); }
+  }
+
+  /* Specs bar */
+  .specs-bar {
+    text-align: center;
+    padding: 10px 16px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-size: 0.78rem;
+    color: #8b949e;
+    letter-spacing: 0.5px;
+  }
+
+  .specs-bar strong {
+    color: #c9d1d9;
+  }
+
+  /* Stat gauges */
+  .gauges-section {
+    margin-bottom: 20px;
+  }
+
+  .gauge {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 12px;
+  }
+
+  .gauge-label {
+    width: 170px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .gauge-bar-outer {
+    flex: 1;
+    height: 18px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 9px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.06);
+    position: relative;
+  }
+
+  .gauge-bar-inner {
+    height: 100%;
+    border-radius: 9px;
+    transition: width 1.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+    position: relative;
+  }
+
+  .gauge-bar-inner::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 50%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.15), transparent);
+    border-radius: 9px 9px 0 0;
+  }
+
+  .gauge-score {
+    width: 40px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  .gauge-reasoning .gauge-label { color: #ff4444; }
+  .gauge-reasoning .gauge-bar-inner { background: linear-gradient(90deg, #ff4444, #ff6666); }
+  .gauge-reasoning .gauge-score { color: #ff4444; }
+
+  .gauge-coding .gauge-label { color: #3fb950; }
+  .gauge-coding .gauge-bar-inner { background: linear-gradient(90deg, #238636, #3fb950); }
+  .gauge-coding .gauge-score { color: #3fb950; }
+
+  .gauge-speed .gauge-label { color: #58a6ff; }
+  .gauge-speed .gauge-bar-inner { background: linear-gradient(90deg, #1f6feb, #58a6ff); }
+  .gauge-speed .gauge-score { color: #58a6ff; }
+
+  .gauge-creative .gauge-label { color: #d2991d; }
+  .gauge-creative .gauge-bar-inner { background: linear-gradient(90deg, #9e6a03, #d2991d); }
+  .gauge-creative .gauge-score { color: #d2991d; }
+
+  /* Mechanics */
+  .mechanics {
+    margin-bottom: 20px;
+  }
+
+  .mech-block {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    border: 1px solid;
+  }
+
+  .strength {
+    background: rgba(63, 185, 80, 0.05);
+    border-color: rgba(63, 185, 80, 0.15);
+    color: #7ee787;
+  }
+
+  .strength .mech-icon { color: #3fb950; }
+
+  .weakness {
+    background: rgba(255, 68, 68, 0.05);
+    border-color: rgba(255, 68, 68, 0.15);
+    color: #ff9999;
+  }
+
+  .weakness .mech-icon { color: #ff4444; }
+
+  .mech-icon {
+    font-weight: 900;
+    margin-right: 6px;
+  }
+
+  .mech-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  /* Flavor */
+  .flavor-section {
+    margin-bottom: 16px;
+  }
+
+  .flavor-section h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.7rem;
+    color: #8b949e;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .deployment {
+    font-size: 0.78rem;
+    color: #c9d1d9;
+    line-height: 1.6;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.02);
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.05);
+    margin-bottom: 10px;
+  }
+
+  .deployment li {
+    margin-left: 18px;
+    margin-bottom: 4px;
+  }
+
+  .deployment li::marker { color: #7b2ff7; }
+
+  .flavor-text {
+    font-style: italic;
+    color: #8b949e;
+    font-size: 0.8rem;
+    text-align: center;
+    padding: 12px 20px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+
+  /* Footer */
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    font-size: 0.65rem;
+    color: #484f58;
+  }
+
+  .card-footer .rarity {
+    font-family: 'Orbitron', sans-serif;
+    letter-spacing: 2px;
+    color: #d2991d;
+  }
+
+  /* Hover glow pulse on bars */
+  .card:hover .gauge-bar-inner {
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.2); }
+  }
+
+  /* Responsive */
+  @media (max-width: 720px) {
+    .card { width: 100%; padding: 20px; }
+    .model-name { font-size: 0.95rem; }
+    .archetype-label { font-size: 1.2rem; }
+    .gauge-label { width: 130px; font-size: 0.68rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+
+  <!-- Header -->
+  <div class="header-row">
+    <div class="model-name">DeepSeek <span>V4 Pro</span> &mdash; deepseek-ai</div>
+    <div class="cost-tier">Budget Titan</div>
+  </div>
+
+  <!-- Archetype -->
+  <div class="archetype">
+    <div class="archetype-label">MOE ARCHMAGE &mdash; THINK MAX</div>
+  </div>
+
+  <!-- Specs -->
+  <div class="specs-bar">
+    1.6T MoE <strong>(49B Active)</strong> &nbsp;&#x25C6;&nbsp; <strong>1M</strong> Context &nbsp;&#x25C6;&nbsp; Text + Vision + Code
+  </div>
+
+  <!-- Stat Gauges -->
+  <div class="gauges-section">
+    <div class="gauge gauge-reasoning">
+      <div class="gauge-label">&#x1F534; REASONING &amp; LOGIC</div>
+      <div class="gauge-bar-outer">
+        <div class="gauge-bar-inner" style="width: 80%;"></div>
+      </div>
+      <div class="gauge-score">8/10</div>
+    </div>
+    <div class="gauge gauge-coding">
+      <div class="gauge-label">&#x1F7E2; CODING &amp; SYNTAX</div>
+      <div class="gauge-bar-outer">
+        <div class="gauge-bar-inner" style="width: 90%;"></div>
+      </div>
+      <div class="gauge-score">9/10</div>
+    </div>
+    <div class="gauge gauge-speed">
+      <div class="gauge-label">&#x1F535; SPEED &amp; LATENCY</div>
+      <div class="gauge-bar-outer">
+        <div class="gauge-bar-inner" style="width: 60%;"></div>
+      </div>
+      <div class="gauge-score">6/10</div>
+    </div>
+    <div class="gauge gauge-creative">
+      <div class="gauge-label">&#x1F7E1; NUANCE &amp; CREATIVE</div>
+      <div class="gauge-bar-outer">
+        <div class="gauge-bar-inner" style="width: 70%;"></div>
+      </div>
+      <div class="gauge-score">7/10</div>
+    </div>
+  </div>
+
+  <!-- Strength & Weakness -->
+  <div class="mechanics">
+    <div class="mech-block strength">
+      <div class="mech-label"><span class="mech-icon">&#x1F4AA;</span> Core Strength (Passive Ability)</div>
+      Hybrid Compressed Sparse Attention &mdash; operates at 1M-token context with only 27% of predecessor FLOPs and 10% KV-cache footprint. Three-mode reasoning engine (Non-Think / Think High / Think Max) lets the operator dial precision vs. speed per task.
+    </div>
+    <div class="mech-block weakness">
+      <div class="mech-label"><span class="mech-icon">&#x26A0;&#xFE0F;</span> Critical Weakness (Debuff Status)</div>
+      Benchmark scores are overwhelmingly self-reported with limited third-party reproduction. 1.6T total parameters means cold-start latency and memory pressure under burst load. Chinese-aligned safety layers can produce refusal artifacts on geopolitically sensitive prompts.
+    </div>
+  </div>
+
+  <!-- Core Text -->
+  <div class="flavor-section">
+    <h3>&#x1F4DC; Best Tactical Deployment</h3>
+    <ul class="deployment">
+      <li>Massive codebase analysis and multi-file refactors where the 1M context window ingests entire repositories in a single pass.</li>
+      <li>Competitive programming and hard math (AIME, LiveCodeBench) in Think Max mode &mdash; chain-of-thought reasoning with 384K+ token thinking budgets.</li>
+    </ul>
+    <div class="flavor-text">
+      &ldquo;A trillion-parameter siege engine that trades raw speed for a million-token battlefield &mdash; drop an entire codebase into its context and watch it reason across every file at once.&rdquo;
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="card-footer">
+    <span>DeepSeek V4 Pro &bull; July 2026</span>
+    <span class="rarity">&#x2605; LEGENDARY &bull; 1.6T MoE &#x2605;</span>
+  </div>
+
+</div>
+
+</body>
+</html>
