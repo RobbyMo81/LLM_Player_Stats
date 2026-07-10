@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>minimax-m3 Player Card</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: radial-gradient(ellipse at top, #1a0033 0%, #0a0014 50%, #000000 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Courier New', monospace;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+  .card {
+    width: 420px;
+    background: linear-gradient(135deg, #0d001a 0%, #1a0033 50%, #0d001a 100%);
+    border: 3px solid transparent;
+    border-image: linear-gradient(135deg, #00f0ff, #ff00ff, #ffd700, #00f0ff) 1;
+    border-radius: 16px;
+    padding: 0;
+    box-shadow:
+      0 0 40px rgba(138, 43, 226, 0.6),
+      0 0 80px rgba(0, 240, 255, 0.3),
+      inset 0 0 30px rgba(255, 0, 255, 0.1);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: -2px; left: -2px; right: -2px; bottom: -2px;
+    background: linear-gradient(45deg, #00f0ff, #ff00ff, #ffd700, #00ff88, #00f0ff);
+    background-size: 400% 400%;
+    z-index: -1;
+    border-radius: 16px;
+    animation: borderShift 6s linear infinite;
+    filter: blur(8px);
+    opacity: 0.7;
+  }
+  @keyframes borderShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  .card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow:
+      0 0 60px rgba(138, 43, 226, 0.9),
+      0 0 120px rgba(0, 240, 255, 0.5),
+      inset 0 0 40px rgba(255, 0, 255, 0.2);
+  }
+  .header {
+    background: linear-gradient(90deg, #1a0033, #2d0052, #1a0033);
+    padding: 16px 18px;
+    border-bottom: 2px solid #ff00ff;
+    position: relative;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: #00f0ff;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+  .model-name {
+    font-size: 18px;
+    font-weight: bold;
+    color: #ffd700;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.7);
+    letter-spacing: 1px;
+  }
+  .tier-badge {
+    background: linear-gradient(90deg, #ff00ff, #00f0ff);
+    color: #0a0014;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+  }
+  .archetype {
+    text-align: center;
+    padding: 22px 18px;
+    font-size: 22px;
+    font-weight: bold;
+    color: #ffffff;
+    text-shadow:
+      0 0 12px rgba(138, 43, 226, 0.9),
+      0 0 24px rgba(0, 240, 255, 0.6);
+    letter-spacing: 2px;
+    background: linear-gradient(180deg, transparent, rgba(138, 43, 226, 0.15), transparent);
+    border-bottom: 1px solid rgba(0, 240, 255, 0.3);
+  }
+  .archetype-sub {
+    text-align: center;
+    font-size: 11px;
+    color: #00ff88;
+    letter-spacing: 1.5px;
+    margin-top: 6px;
+    opacity: 0.85;
+  }
+  .stats-section {
+    padding: 18px;
+    border-bottom: 1px solid rgba(255, 0, 255, 0.3);
+  }
+  .section-title {
+    color: #ff00ff;
+    font-size: 13px;
+    letter-spacing: 2px;
+    margin-bottom: 14px;
+    text-align: center;
+    text-shadow: 0 0 8px rgba(255, 0, 255, 0.6);
+  }
+  .stat-row {
+    margin-bottom: 12px;
+  }
+  .stat-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: #e0e0ff;
+    margin-bottom: 5px;
+    letter-spacing: 1px;
+  }
+  .stat-label .name { font-weight: bold; }
+  .stat-label .score { color: #ffd700; }
+  .bar-container {
+    height: 14px;
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 7px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 7px;
+    position: relative;
+    transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 10px currentColor;
+  }
+  .bar-fill.red    { background: linear-gradient(90deg, #ff0040, #ff4080); color: #ff0040; }
+  .bar-fill.green  { background: linear-gradient(90deg, #00ff88, #00ffaa); color: #00ff88; }
+  .bar-fill.blue   { background: linear-gradient(90deg, #0080ff, #00f0ff); color: #00f0ff; }
+  .bar-fill.yellow { background: linear-gradient(90deg, #ffd700, #ffea00); color: #ffd700; }
+  .mechanics-section {
+    padding: 18px;
+    border-bottom: 1px solid rgba(255, 0, 255, 0.3);
+  }
+  .mechanic {
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    background: rgba(0, 0, 0, 0.4);
+    border-left: 3px solid;
+    border-radius: 4px;
+    font-size: 11px;
+    line-height: 1.5;
+    color: #e0e0ff;
+  }
+  .mechanic.strength { border-color: #00ff88; box-shadow: 0 0 12px rgba(0, 255, 136, 0.2); }
+  .mechanic.weakness { border-color: #ff0040; box-shadow: 0 0 12px rgba(255, 0, 64, 0.2); }
+  .mechanic-label {
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    margin-bottom: 4px;
+    display: block;
+  }
+  .mechanic.strength .mechanic-label { color: #00ff88; }
+  .mechanic.weakness .mechanic-label { color: #ff4080; }
+  .core-text {
+    padding: 18px;
+    border-bottom: 1px solid rgba(255, 0, 255, 0.3);
+  }
+  .core-text li {
+    list-style: none;
+    font-size: 11px;
+    color: #c0c0e0;
+    line-height: 1.5;
+    margin-bottom: 6px;
+    padding-left: 14px;
+    position: relative;
+  }
+  .core-text li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: #00f0ff;
+  }
+  .flavor {
+    margin-top: 12px;
+    padding: 10px;
+    background: rgba(255, 215, 0, 0.05);
+    border-left: 3px solid #ffd700;
+    font-style: italic;
+    font-size: 11px;
+    color: #ffd700;
+    line-height: 1.5;
+    text-shadow: 0 0 6px rgba(255, 215, 0, 0.3);
+  }
+  .footer {
+    padding: 12px 18px;
+    text-align: center;
+    font-size: 9px;
+    color: #606080;
+    letter-spacing: 1.5px;
+    background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.5));
+  }
+  .card-title {
+    text-align: center;
+    color: #8888aa;
+    font-size: 10px;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="card-title">— LLM PLAYER CARD —</div>
+
+  <div class="header">
+    <div class="header-top">
+      <span>minimax-m3 (MiniMax-M3)</span>
+      <span class="tier-badge">CUSTOM</span>
+    </div>
+    <div class="model-name">⚡ FRONTIER FOUNDATION MODEL ⚡</div>
+  </div>
+
+  <div class="archetype">
+    THE FOUNDATION BEAST
+    <div class="archetype-sub">— MoE TRANSFORMER / 128K-256K CTX / TEXT+VISION+CODE+TOOLS —</div>
+  </div>
+
+  <div class="stats-section">
+    <div class="section-title">📊 STAT GAUGES</div>
+
+    <div class="stat-row">
+      <div class="stat-label">
+        <span class="name">🔴 REASONING & LOGIC</span>
+        <span class="score">8/10</span>
+      </div>
+      <div class="bar-container">
+        <div class="bar-fill red" style="width: 80%;"></div>
+      </div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-label">
+        <span class="name">🟢 CODING & SYNTAX</span>
+        <span class="score">7/10</span>
+      </div>
+      <div class="bar-container">
+        <div class="bar-fill green" style="width: 70%;"></div>
+      </div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-label">
+        <span class="name">🔵 SPEED & LATENCY</span>
+        <span class="score">8/10</span>
+      </div>
+      <div class="bar-container">
+        <div class="bar-fill blue" style="width: 80%;"></div>
+      </div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-label">
+        <span class="name">🟡 NUANCE & CREATIVE</span>
+        <span class="score">7/10</span>
+      </div>
+      <div class="bar-container">
+        <div class="bar-fill yellow" style="width: 70%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mechanics-section">
+    <div class="section-title">⚔️ STRENGTH & WEAKNESS</div>
+
+    <div class="mechanic strength">
+      <span class="mechanic-label">💪 CORE STRENGTH (PASSIVE)</span>
+      Deep Multi-Step Agentic Reasoning — sustains long-horizon tool-use chains, cross-session memory persistence, and structured planning across 50+ tool invocations without losing thread state.
+    </div>
+
+    <div class="mechanic weakness">
+      <span class="mechanic-label">⚠️ CRITICAL WEAKNESS (DEBUFF)</span>
+      Degradation past 100K context — recall precision and tool-call schema accuracy drop noticeably on inputs exceeding the 100K token mark; also subject to cloud-provider rate limits and regional availability gaps.
+    </div>
+  </div>
+
+  <div class="core-text">
+    <div class="section-title">📜 CORE TEXT</div>
+    <ul>
+      <li><strong>Best Deployment:</strong> Multi-step agentic workflows — code refactors spanning dozens of files, market-research pipelines, trading-system orchestration</li>
+      <li><strong>Best Deployment:</strong> Long-context synthesis — codebase audits, multi-document legal/financial analysis, transcript and ledger reconciliation</li>
+    </ul>
+    <div class="flavor">
+      "A foundation-model workhorse forged for AGI — equal parts reasoner, coder, and analyst, happiest when handed a messy real-world problem and a full toolbox."
+    </div>
+  </div>
+
+  <div class="footer">
+    DEVELOPER: MiniMax · WRAPPER: HERMES AGENT (NOUS RESEARCH) · CUTOFF: 2026-01
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qwen 3.5 - Player Card</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #0f0f1a 100%);
+            font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            padding: 20px;
+        }
+        
+        .card {
+            background: linear-gradient(145deg, #1a1a2e 0%, #0d0d1a 100%);
+            border-radius: 16px;
+            padding: 24px;
+            width: 100%;
+            max-width: 520px;
+            position: relative;
+            box-shadow: 
+                0 0 40px rgba(138, 43, 226, 0.3),
+                0 0 80px rgba(138, 43, 226, 0.1),
+                inset 0 0 60px rgba(138, 43, 226, 0.05);
+            border: 2px solid transparent;
+            background-clip: padding-box;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 
+                0 0 60px rgba(138, 43, 226, 0.5),
+                0 0 100px rgba(138, 43, 226, 0.2),
+                inset 0 0 80px rgba(138, 43, 226, 0.1);
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent 30%,
+                rgba(138, 43, 226, 0.1) 50%,
+                transparent 70%
+            );
+            animation: shimmer 6s linear infinite;
+            pointer-events: none;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-50%) translateY(-50%) rotate(45deg); }
+            100% { transform: translateX(50%) translateY(50%) rotate(45deg); }
+        }
+        
+        .card-border {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 16px;
+            padding: 2px;
+            background: linear-gradient(
+                45deg,
+                #8a2be2,
+                #4169e1,
+                #00ced1,
+                #8a2be2
+            );
+            background-size: 300% 300%;
+            animation: borderShift 4s ease infinite;
+            z-index: 1;
+        }
+        
+        @keyframes borderShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .card-content {
+            position: relative;
+            z-index: 2;
+            background: linear-gradient(145deg, #1a1a2e 0%, #0d0d1a 100%);
+            border-radius: 14px;
+            padding: 20px;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(138, 43, 226, 0.3);
+        }
+        
+        .model-name {
+            font-size: 1.4em;
+            font-weight: 700;
+            background: linear-gradient(90deg, #8a2be2, #00ced1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .efficiency-tier {
+            background: linear-gradient(135deg, #4169e1, #8a2be2);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75em;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        
+        .archetype {
+            text-align: center;
+            padding: 16px 0;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #e0e0e0;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        
+        .specs {
+            background: rgba(138, 43, 226, 0.1);
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 0.85em;
+            color: #a0a0c0;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 1px solid rgba(138, 43, 226, 0.2);
+        }
+        
+        .stat-section {
+            margin-bottom: 20px;
+        }
+        
+        .stat-label {
+            font-size: 0.75em;
+            color: #888;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .stat-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .stat-icon {
+            width: 24px;
+            font-size: 1em;
+        }
+        
+        .stat-bar-container {
+            flex: 1;
+            margin: 0 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            height: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .stat-bar {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 255, 255, 0.3),
+                transparent
+            );
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: translateX(-100%); }
+            50% { transform: translateX(100%); }
+        }
+        
+        .stat-value {
+            width: 30px;
+            text-align: right;
+            font-size: 0.85em;
+            font-weight: 600;
+            color: #fff;
+        }
+        
+        .bar-reasoning { background: linear-gradient(90deg, #dc3545, #ff6b6b); }
+        .bar-coding { background: linear-gradient(90deg, #28a745, #5dd87f); }
+        .bar-speed { background: linear-gradient(90deg, #007bff, #4da3ff); }
+        .bar-creative { background: linear-gradient(90deg, #ffc107, #ffd54f); }
+        
+        .mechanics {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 16px;
+            border-left: 3px solid #8a2be2;
+        }
+        
+        .mechanic-row {
+            margin-bottom: 10px;
+        }
+        
+        .mechanic-row:last-child {
+            margin-bottom: 0;
+        }
+        
+        .mechanic-label {
+            font-size: 0.75em;
+            color: #8a2be2;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        
+        .mechanic-text {
+            font-size: 0.85em;
+            color: #c0c0d0;
+            line-height: 1.5;
+        }
+        
+        .core-text {
+            background: rgba(138, 43, 226, 0.05);
+            border-radius: 8px;
+            padding: 14px;
+            border: 1px solid rgba(138, 43, 226, 0.15);
+        }
+        
+        .core-text h4 {
+            font-size: 0.8em;
+            color: #8a2be2;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .core-text ul {
+            margin-left: 16px;
+            margin-bottom: 10px;
+        }
+        
+        .core-text li {
+            font-size: 0.85em;
+            color: #b0b0c0;
+            margin-bottom: 6px;
+            line-height: 1.4;
+        }
+        
+        .flavor-text {
+            font-style: italic;
+            color: #888;
+            font-size: 0.8em;
+            text-align: center;
+            padding-top: 10px;
+            border-top: 1px solid rgba(138, 43, 226, 0.2);
+        }
+        
+        .flavor-text em {
+            color: #a0a0c0;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="card-border"></div>
+        <div class="card-content">
+            <div class="card-header">
+                <span class="model-name">QWEN 3.5 (CLOUD)</span>
+                <span class="efficiency-tier">EFFICIENCY TIER: A</span>
+            </div>
+            
+            <div class="archetype">Reasoning Generalist</div>
+            
+            <div class="specs">
+                TRANSFORMER / 256K CONTEXT / TEXT+CODE+VISION+AUDIO
+            </div>
+            
+            <div class="stat-section">
+                <div class="stat-label">📊 Stat Gauges</div>
+                
+                <div class="stat-row">
+                    <span class="stat-icon">🔴</span>
+                    <div class="stat-bar-container">
+                        <div class="stat-bar bar-reasoning" style="width: 80%;"></div>
+                    </div>
+                    <span class="stat-value">8/10</span>
+                </div>
+                
+                <div class="stat-row">
+                    <span class="stat-icon">🟢</span>
+                    <div class="stat-bar-container">
+                        <div class="stat-bar bar-coding" style="width: 90%;"></div>
+                    </div>
+                    <span class="stat-value">9/10</span>
+                </div>
+                
+                <div class="stat-row">
+                    <span class="stat-icon">🔵</span>
+                    <div class="stat-bar-container">
+                        <div class="stat-bar bar-speed" style="width: 70%;"></div>
+                    </div>
+                    <span class="stat-value">7/10</span>
+                </div>
+                
+                <div class="stat-row">
+                    <span class="stat-icon">🟡</span>
+                    <div class="stat-bar-container">
+                        <div class="stat-bar bar-creative" style="width: 80%;"></div>
+                    </div>
+                    <span class="stat-value">8/10</span>
+                </div>
+            </div>
+            
+            <div class="mechanics">
+                <div class="mechanic-row">
+                    <div class="mechanic-label">💪 Core Strength (Passive Ability)</div>
+                    <div class="mechanic-text"><strong>Hybrid Context Fusion</strong> — Native 256K window with selective attention routing; maintains coherent reasoning across book-length documents while preserving fine-grained token-level precision for code and math.</div>
+                </div>
+                <div class="mechanic-row">
+                    <div class="mechanic-label">⚠️ Critical Weakness (Debuff Status)</div>
+                    <div class="mechanic-text"><strong>Latency Tax Under Load</strong> — Cloud API throughput degrades 30-50% during peak windows; long-context (&gt;100K) queries incur 2-4x response time penalty vs. local GGUF inference.</div>
+                </div>
+            </div>
+            
+            <div class="core-text">
+                <h4>📜 Best Tactical Deployment</h4>
+                <ul>
+                    <li>Multi-file codebase refactoring with cross-reference tracking across 50+ files</li>
+                    <li>Technical documentation synthesis from heterogeneous sources (PDFs, code comments, API specs)</li>
+                </ul>
+                <div class="flavor-text">
+                    <span style="color: #8a2be2; font-weight: 600;">Flavor Text:</span>
+                    <em>"The workhorse that reads the whole repo before touching the keyboard."</em>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Animate stat bars on load
+        document.addEventListener('DOMContentLoaded', function() {
+            const bars = document.querySelectorAll('.stat-bar');
+            bars.forEach(bar => {
+                const width = bar.style.width;
+                bar.style.width = '0';
+                setTimeout(() => {
+                    bar.style.width = width;
+                }, 300);
+            });
+        });
+    </script>
+</body>
+</html>
